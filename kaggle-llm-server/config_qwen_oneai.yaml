@@ -1,0 +1,63 @@
+# Отдельный режим QwenOneAi. Выбирается Kaggle Secret: SPLIT_GPU=QwenOneAi.
+# Не задавайте server.gpu: llama.cpp должен видеть и использовать обе Tesla T4.
+model:
+  source: huggingface
+  repo_id: DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF
+  filename: Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-Q6_K.gguf
+  direct_url: ''
+  gdrive_file_id: ''
+  hf_token_env: HF_TOKEN
+  local_dir: ./models
+  verify_sha256: false
+  sha256: ''
+  mmproj_enabled: true
+  mmproj_repo_id: DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF
+  mmproj_filename: mmproj-F16.gguf
+  mmproj_sha256: ''
+  mmproj_gdrive_file_id: ''
+llama_cpp:
+  repo_url: https://github.com/ggml-org/llama.cpp.git
+  branch: master
+  build_dir: ./llama.cpp
+  cuda_arch: '75'
+  jobs: 4
+  prebuilt_gdrive_file_id: ''
+server:
+  host: 0.0.0.0
+  port: 8083
+  # Intentionally no `gpu`: this mode uses both T4 devices.
+  api_key: ''
+  webui: true
+  jinja: true
+  webui_mcp_proxy: true
+  n_gpu_layers: -1
+  # Q6_K weighs ~22.0 GiB; F16 mmproj weighs ~0.86 GiB. 8K is conservative.
+  ctx_size: 8192
+  ctx_size_min: 4096
+  ctx_size_max: 8192
+  batch_size: 1024
+  ubatch_size: 256
+  threads: 2
+  threads_batch: 4
+  flash_attn: true
+  mmap: true
+  mlock: false
+  tensor_split: '1,1'
+  split_mode: layer
+  parallel: 1
+  cont_batching: true
+  rope_scaling: none
+  rope_freq_base: 0
+  rope_freq_scale: 0
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  log_file: ./logs/llama-server_8083.log
+tunnel:
+  provider: cloudflare
+  ngrok_token_env: NGROK_AUTHTOKEN
+  ngrok_domain: ''
+  cloudflare_token: ''
+  cloudflare_domain: ''
+mcp:
+  enabled: true
+  config_file: ./mcp/mcp_servers.json

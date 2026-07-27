@@ -73,7 +73,9 @@ def compute_params(hw: dict, model_path: str, cfg_server: dict) -> dict:
     # Если модель мультимодальная и mmproj был скачан — его тоже грузят в
     # VRAM (обычно на первый GPU), резервируем под него место заранее.
     mmproj_mb = 0
-    mmproj_path_file = "./logs/mmproj_path.txt"
+    # Associate the projector with its configured server port.
+    port = cfg_server.get("port", 8080)
+    mmproj_path_file = f"./logs/mmproj_path_{port}.txt"
     if os.path.exists(mmproj_path_file):
         with open(mmproj_path_file, "r", encoding="utf-8") as f:
             mmproj_path = f.read().strip()
@@ -115,6 +117,10 @@ def compute_params(hw: dict, model_path: str, cfg_server: dict) -> dict:
     kv_budget_mb = usable_vram_mb * 0.25 if n_gpu_layers == -1 else usable_vram_mb * 0.4
     approx_ctx = int((kv_budget_mb * 1024) / BYTES_PER_TOKEN_KV_Q8)
     ctx_size = max(DEFAULT_CTX_MIN, min(DEFAULT_CTX_MAX, approx_ctx))
+    # An optional config ceiling protects large models whose KV-cache cannot
+    # be estimated reliably from the GGUF size alone.
+    ctx_size_max = cfg_server.get("ctx_size_max") or DEFAULT_CTX_MAX
+    ctx_size = min(ctx_size, int(ctx_size_max))
     # округляем до кратного 1024
     ctx_size = (ctx_size // 1024) * 1024
 
