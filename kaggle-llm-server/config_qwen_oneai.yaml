@@ -31,12 +31,14 @@ server:
   jinja: true
   webui_mcp_proxy: true
   n_gpu_layers: -1
-  # Q6_K weighs ~22.0 GiB; F16 mmproj weighs ~0.86 GiB. 8K is conservative.
-  ctx_size: 8192
-  ctx_size_min: 4096
-  ctx_size_max: 8192
-  batch_size: 1024
-  ubatch_size: 256
+  # Целевой контекст QwenOneAi — 32K. При нехватке VRAM оптимизатор
+  # автоматически перенесёт часть слоёв на CPU, сохраняя заданный контекст.
+  ctx_size: 32768
+  ctx_size_min: 32768
+  ctx_size_max: 32768
+  # Умеренные размеры batch снижают пиковое потребление VRAM на двух T4.
+  batch_size: 512
+  ubatch_size: 128
   threads: 2
   threads_batch: 4
   flash_attn: true
