@@ -25,7 +25,7 @@ server:
   port: 8083
   gpu: 0
   api_key: ''
-  webui: false
+  webui: true
   jinja: true
   webui_mcp_proxy: false
   n_gpu_layers: -1

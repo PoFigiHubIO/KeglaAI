@@ -84,7 +84,6 @@ def download_from_huggingface(cfg: dict, filename: str = None) -> str:
         filename=filename,
         local_dir=m["local_dir"],
         token=token,
-        local_dir_use_symlinks=False,
     )
     return path
 
