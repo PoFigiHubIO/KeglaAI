@@ -795,19 +795,27 @@ async def catch_all_proxy(request: Request, path: str):
         
     body = await request.body()
     
-    headers = {k: v for k, v in request.headers.items() if k.lower() != "host"}
-    
+    # Embedded llama.cpp UI assets require gzip support, even for clients
+    # (urllib, probes) that advertise identity. httpx decodes the response.
+    excluded = {"host", "connection", "content-length", "transfer-encoding", "accept-encoding"}
+    headers = {k: v for k, v in request.headers.items() if k.lower() not in excluded}
+    headers["accept-encoding"] = "gzip"
+    options = {}
+    if request.method not in ("GET", "HEAD"):
+        options["content"] = body
+    else:
+        headers.pop("content-type", None)
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=30.0, trust_env=False) as client:
             resp = await client.request(
                 method=request.method,
                 url=target_url,
                 headers=headers,
-                content=body,
+                **options,
             )
             
             # Remove content-encoding and other transit-sensitive headers
-            exclude_headers = {"content-encoding", "content-length", "transfer-encoding", "connection"}
+            exclude_headers = {"content-encoding", "content-length", "transfer-encoding", "connection", "etag"}
             resp_headers = {k: v for k, v in resp.headers.items() if k.lower() not in exclude_headers}
             
             return Response(
