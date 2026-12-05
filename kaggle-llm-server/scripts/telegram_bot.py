@@ -259,15 +259,15 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
         
     chat_id = update.effective_chat.id
-    current_model = db.get_setting(f"model_{chat_id}", "gemma-4-12b")
+    current_model = db.get_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
     
     await update.message.reply_text(
         f"Привет, {user.first_name}!\n\n"
         f"Я умный AI-ассистент KeglaAI. Я запущен в параллельном режиме на двух GPU!\n\n"
         f"Текущая модель для этого чата: *{current_model.upper()}*\n\n"
         "Доступные команды:\n"
-        "/model 12b — переключить на Gemma-4-12B (GPU 0)\n"
-        "/model e2b — переключить на Gemma-4-E2B (GPU 1)\n"
+        "/model deepseek — переключить на DeepSeek Qwen3.5 9B (GPU 1)\n"
+        "/model e2b — переключить на Gemma-4-E2B (GPU 0)\n"
         "/show_thinking — включить/выключить отображение хода рассуждений (Thinking)\n"
         "/clear — очистить историю диалога\n"
         "/status — проверить состояние бэкенда\n"
@@ -279,20 +279,20 @@ async def cmd_model(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not db.is_user_allowed(update.effective_user.id):
         return
     if not context.args:
-        await update.message.reply_text("Использование: /model <12b|e2b>")
+        await update.message.reply_text("Использование: /model <deepseek|12b|e2b>")
         return
         
     val = context.args[0].lower()
     chat_id = update.effective_chat.id
     
-    if val == "12b":
-        db.set_setting(f"model_{chat_id}", "gemma-4-12b")
-        await update.message.reply_text("✅ Модель переключена на *Gemma-4-12B* (GPU 0)", parse_mode="Markdown")
+    if val in ("deepseek", "12b"):
+        db.set_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
+        await update.message.reply_text("✅ Модель переключена на *DeepSeek Qwen3.5 9B* (GPU 1)", parse_mode="Markdown")
     elif val == "e2b":
         db.set_setting(f"model_{chat_id}", "gemma-4-e2b")
-        await update.message.reply_text("✅ Модель переключена на *Gemma-4-E2B* (GPU 1)", parse_mode="Markdown")
+        await update.message.reply_text("✅ Модель переключена на *Gemma-4-E2B* (GPU 0)", parse_mode="Markdown")
     else:
-        await update.message.reply_text("Неизвестная модель. Выберите '12b' или 'e2b'.")
+        await update.message.reply_text("Неизвестная модель. Выберите 'deepseek' (или старый alias '12b') либо 'e2b'.")
 
 async def cmd_clear(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not db.is_user_allowed(update.effective_user.id):
@@ -304,7 +304,7 @@ async def cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not db.is_user_allowed(update.effective_user.id):
         return
     chat_id = update.effective_chat.id
-    current_model = db.get_setting(f"model_{chat_id}", "gemma-4-12b")
+    current_model = db.get_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
     
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
@@ -524,7 +524,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_chat.send_action("typing")
 
     # Get active model and settings
-    model = db.get_setting(f"model_{chat_id}", "gemma-4-12b")
+    model = db.get_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
     show_thinking_str = db.get_setting(f"show_thinking_{chat_id}", "true")
     show_thinking = (show_thinking_str == "true")
     
@@ -573,7 +573,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"Не удалось загрузить изображение: {e}")
         return
 
-    model = db.get_setting(f"model_{chat_id}", "gemma-4-12b")
+    model = db.get_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
     show_thinking_str = db.get_setting(f"show_thinking_{chat_id}", "true")
     show_thinking = (show_thinking_str == "true")
     
@@ -650,7 +650,7 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
             
         await update.message.reply_text(f"🎤 *Вы сказали:* {transcribed_text}", parse_mode="Markdown")
         
-        model = db.get_setting(f"model_{chat_id}", "gemma-4-12b")
+        model = db.get_setting(f"model_{chat_id}", "deepseek-qwen35-9b")
         show_thinking_str = db.get_setting(f"show_thinking_{chat_id}", "true")
         show_thinking = (show_thinking_str == "true")
         
@@ -705,7 +705,7 @@ async def run_bot():
     try:
         await app.bot.set_my_commands([
             BotCommand("start", "Показать приветствие"),
-            BotCommand("model", "Выбрать модель (12b или e2b)"),
+            BotCommand("model", "Выбрать модель (deepseek или e2b)"),
             BotCommand("show_thinking", "Вкл/выкл отображение рассуждений"),
             BotCommand("mcp", "Панель управления MCP-серверами"),
             BotCommand("clear", "Очистить историю диалога"),

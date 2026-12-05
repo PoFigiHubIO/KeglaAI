@@ -301,7 +301,7 @@ async def list_models():
     return {
         "object": "list",
         "data": [
-            {"id": "gemma-4-12b", "object": "model", "owned_by": "llmfan46"},
+            {"id": "deepseek-qwen35-9b", "object": "model", "owned_by": "mradermacher"},
             {"id": "gemma-4-e2b", "object": "model", "owned_by": "HauhauCS"}
         ]
     }
@@ -310,7 +310,9 @@ def get_backend_url(model: str) -> str:
     m = model.lower()
     if "e2b" in m:
         return f"http://127.0.0.1:{PORT_E2B}/v1/chat/completions"
-    return f"http://127.0.0.1:{PORT_12B}/v1/chat/completions"
+    if m in ("deepseek-qwen35-9b", "gemma-4-12b", "12b"):
+        return f"http://127.0.0.1:{PORT_12B}/v1/chat/completions"
+    raise HTTPException(status_code=404, detail=f"Unknown model: {model}")
 
 async def manage_mcp_server_tool(arguments: Dict[str, Any]) -> str:
     action = arguments.get("action")
@@ -478,7 +480,7 @@ async def chat_completions(request: Request):
         log.error(f"Error parsing request JSON: {e}")
         return JSONResponse(status_code=400, content={"error": {"message": f"Invalid JSON body: {e}", "type": "invalid_request_error"}})
 
-    model = body.get("model", "gemma-4-12b")
+    model = body.get("model", "deepseek-qwen35-9b")
     messages = body.get("messages", [])
     
     backend_url = get_backend_url(model)
@@ -784,7 +786,7 @@ async def toggle_mcp_server(payload: Dict[str, Any]):
 # Proxy catch-all route to llama-server to serve the built-in Web UI
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"])
 async def catch_all_proxy(request: Request, path: str):
-    # Default backend is Gemma-4-12B on port 8083, which contains all static UI assets
+    # Default backend for static UI assets is GPU 0 / port 8083.
     target_url = f"http://127.0.0.1:8083/{path}"
     
     query_params = request.url.query

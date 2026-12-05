@@ -1,18 +1,18 @@
 model:
   source: huggingface
-  repo_id: llmfan46/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic-GGUF
-  filename: gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic-Q6_K.gguf
+  repo_id: mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF
+  filename: DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf
   direct_url: ''
-  gdrive_file_id: '1uhyPhimt7FzXYkbrnzQqiEl5CdJgEKoO'
+  gdrive_file_id: ''
   hf_token_env: HF_TOKEN
   local_dir: ./models
   verify_sha256: false
   sha256: ''
   mmproj_enabled: true
-  mmproj_repo_id: llmfan46/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic-GGUF
-  mmproj_filename: gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic-mmproj-F16.gguf
+  mmproj_repo_id: mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF
+  mmproj_filename: DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.mmproj-f16.gguf
   mmproj_sha256: ''
-  mmproj_gdrive_file_id: '169SqDbP2RATA70frICfx-LRfnw5T6_MC'
+  mmproj_gdrive_file_id: ''
 llama_cpp:
   repo_url: https://github.com/ggml-org/llama.cpp.git
   branch: master

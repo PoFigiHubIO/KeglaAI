@@ -429,3 +429,13 @@ curl https://<PUBLIC_URL>/v1/models
 Ноутбук `notebooks/kaggle_run_all.ipynb` автоматически клонирует публичный репозиторий `PoFigiHubIO/KeglaAI` в `/kaggle/working/KeglaAI`, а при повторном запуске получает свежий коммит ветки `main`. Рабочая папка проекта — `/kaggle/working/KeglaAI/kaggle-llm-server`.
 
 Для запуска загрузите **только этот ноутбук** в Kaggle, включите `GPU T4 x2` и Internet, затем выберите **Run All**. Не подключайте архив проекта как Kaggle Dataset: код берётся из GitHub. Модели и каталог `llama.cpp` не входят в GitHub и остаются в Kaggle Persistence либо подключаются отдельными Dataset/архивами.
+
+
+## Kaggle 2× Tesla T4 model layout (updated)
+
+- GPU 0 / port 8083: Gemma 4 E2B (`gemma-4-e2b`).
+- GPU 1 / port 8084: DeepSeek Qwen3.5 9B Q4_K_M (`deepseek-qwen35-9b`).
+- Legacy API model ID `gemma-4-12b` remains accepted and routes to GPU 1 for compatibility.
+- DeepSeek GGUF: `DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf`.
+- Vision projector: `DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.mmproj-f16.gguf`.
+- Hugging Face: https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF
